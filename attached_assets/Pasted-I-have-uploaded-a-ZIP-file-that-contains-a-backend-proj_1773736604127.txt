@@ -1,0 +1,80 @@
+I have uploaded a ZIP file that contains a backend project for a crop loss detection / crop disease detection system.
+
+Your task is to convert this into a complete, fully functional, production-ready website with both frontend and backend properly integrated.
+
+Follow ALL steps carefully:
+
+1. Analyze the project:
+
+   * Extract and understand the backend code.
+   * Identify the framework used (Flask / FastAPI / Django / etc.).
+   * Identify input (image upload, form data, etc.) and output (prediction, disease name, loss %, etc.).
+
+2. Fix and prepare backend:
+
+   * Ensure backend runs without errors.
+   * Add or fix routes if missing (e.g., /predict, /upload).
+   * Ensure proper handling of file uploads (images).
+   * Return structured responses (JSON or rendered templates).
+
+3. Build complete frontend:
+   Create a modern, responsive UI with:
+
+   * Home page (project overview, features, navigation)
+   * Upload page (image upload form with preview)
+   * Result page (show prediction, confidence, crop loss info)
+   * About section (optional)
+
+   Use:
+
+   * HTML, CSS, JavaScript
+   * Bootstrap or Tailwind CSS for styling
+   * Clean layout with navbar and proper spacing
+
+4. Connect frontend with backend:
+
+   * Use forms or fetch/AJAX to send data to backend
+   * Display results dynamically on the page
+   * Handle errors (invalid file, server error, etc.)
+   * Add loading spinner while processing
+
+5. Add extra smart features:
+
+   * Show confidence score
+   * Show disease description
+   * Show prevention/remedy suggestions
+   * Optional: simple dashboard or history
+
+6. Organize project structure clearly:
+
+   * /templates → HTML files
+   * /static → CSS, JS, images
+   * /uploads → uploaded images
+   * main backend file (app.py or similar)
+
+7. Improve code quality:
+
+   * Clean and readable code
+   * Proper comments
+   * Beginner-friendly structure
+   * Optimize where needed
+
+8. Ensure everything works end-to-end:
+   Flow must be:
+   Upload Image → Backend Processing → Prediction → Display Result
+
+9. Provide final output:
+
+   * Full updated code (all files)
+   * Folder structure
+   * Requirements file (requirements.txt)
+   * Step-by-step instructions to run project in Replit
+
+10. IMPORTANT:
+
+* Do not only explain — generate actual working code.
+* Fix any bugs automatically.
+* Make the UI look like a real deployed product.
+
+Goal:
+Transform this backend-only ZIP project into a complete, professional crop loss detection web application that works perfectly in Replit.

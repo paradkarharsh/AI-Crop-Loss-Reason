@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Plant Disease Detection API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: disease
+    description: Plant disease detection operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,58 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /disease/detect:
+    post:
+      operationId: detectDisease
+      tags: [disease]
+      summary: Detect plant disease from image
+      description: Analyzes a plant leaf image and returns disease detection results
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Plant leaf image file
+      responses:
+        "200":
+          description: Disease detection result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DiseaseDetectionResult"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Server error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /disease/history:
+    get:
+      operationId: getDiseaseHistory
+      tags: [disease]
+      summary: Get detection history
+      description: Returns list of previous disease detections
+      responses:
+        "200":
+          description: List of detections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DetectionHistoryItem"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +86,95 @@ components:
           type: string
       required:
         - status
-
+    Remedy:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+      required:
+        - title
+        - description
+    DiseaseDetectionResult:
+      type: object
+      properties:
+        id:
+          type: string
+        diseaseName:
+          type: string
+          description: Name of the detected disease or "Healthy"
+        cropType:
+          type: string
+          description: Type of crop (e.g., Tomato, Potato, Apple)
+        isHealthy:
+          type: boolean
+          description: Whether the plant appears healthy
+        confidence:
+          type: number
+          format: float
+          description: Confidence score between 0 and 1
+        description:
+          type: string
+          description: Detailed description of the disease
+        symptoms:
+          type: array
+          items:
+            type: string
+          description: List of visible symptoms
+        remedies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Remedy"
+          description: Treatment and prevention remedies
+        imageUrl:
+          type: string
+          description: URL to the uploaded image
+        detectedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - diseaseName
+        - cropType
+        - isHealthy
+        - confidence
+        - description
+        - symptoms
+        - remedies
+        - detectedAt
+    DetectionHistoryItem:
+      type: object
+      properties:
+        id:
+          type: string
+        diseaseName:
+          type: string
+        cropType:
+          type: string
+        isHealthy:
+          type: boolean
+        confidence:
+          type: number
+        imageUrl:
+          type: string
+        detectedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - diseaseName
+        - cropType
+        - isHealthy
+        - confidence
+        - detectedAt
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+        - message
