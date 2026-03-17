@@ -135,7 +135,7 @@ router.post("/disease/detect", upload.single("image"), async (req, res): Promise
       description: saved.remedyDescriptions[i] ?? "",
     })),
     imageUrl: `/api/disease/image/${saved.id}`,
-    detectedAt: saved.detectedAt.toISOString(),
+    detectedAt: saved.detectedAt,
   });
 
   res.json(result);
@@ -179,7 +179,7 @@ router.get("/disease/history", async (_req, res): Promise<void> => {
       isHealthy: d.isHealthy,
       confidence: d.confidence,
       imageUrl: `/api/disease/image/${d.id}`,
-      detectedAt: d.detectedAt.toISOString(),
+      detectedAt: d.detectedAt,
     }))
   );
 
