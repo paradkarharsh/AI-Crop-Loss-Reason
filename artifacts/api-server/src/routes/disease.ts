@@ -19,37 +19,58 @@ const upload = multer({
   },
 });
 
-const DISEASE_DETECTION_PROMPT = `You are an expert plant pathologist AI. Analyze the provided plant leaf image and detect any diseases.
+const DISEASE_DETECTION_PROMPT = `You are an expert plant pathologist with decades of field experience diagnosing crop diseases from leaf imagery. Carefully analyze the provided image step by step before reaching a conclusion.
 
-Return a JSON object with exactly these fields:
+ANALYSIS PROCEDURE (do this internally, then output only the final JSON):
+1. First, determine whether the image actually shows a plant leaf or plant tissue. If it does NOT (e.g. a person, animal, object, landscape, blurry photo, or non-plant subject), you MUST set:
+     - cropType: "Unknown"
+     - diseaseName: "Not a plant leaf"
+     - isHealthy: false
+     - confidence: a low value (<= 0.3)
+   and explain in the description that the image is not a plant leaf so a diagnosis cannot be made.
+2. If it IS a plant leaf, identify the crop species from leaf shape, venation, margin, and color. If you cannot tell, use "Unknown".
+3. Look closely at the leaf for visual signs of disease: spots (color, shape, size, halo), lesions, blights, rusts/pustules, powdery/downy coatings, mosaic/mottling, curling, yellowing/chlorosis, necrosis, wilting, holes, insect damage. Note their distribution (margin, interveinal, scattered).
+4. Match the observed signs to the most likely disease from the supported list below. Only choose a specific disease if the visual evidence clearly supports it. If signs are ambiguous, prefer "Unknown disease" over guessing.
+5. Calibrate confidence honestly:
+   - 0.85-0.98: classic textbook symptoms clearly visible and image is sharp.
+   - 0.6-0.84: probable diagnosis but some ambiguity.
+   - 0.3-0.59: weak evidence, several possibilities.
+   - < 0.3: cannot reliably diagnose, image quality poor, or not a leaf.
+   Never output 1.0.
+6. If the leaf looks fully healthy (uniform color, no lesions, no deformation), set diseaseName to "Healthy", isHealthy to true, and explain what indicators support that.
+
+SUPPORTED PLANTS / DISEASES (PlantVillage classes):
+- Apple: Scab, Black Rot, Cedar Apple Rust, Healthy
+- Blueberry: Healthy
+- Cherry: Powdery Mildew, Healthy
+- Corn (Maize): Cercospora / Gray Leaf Spot, Common Rust, Northern Leaf Blight, Healthy
+- Grape: Black Rot, Esca (Black Measles), Leaf Blight (Isariopsis), Healthy
+- Orange: Haunglongbing (Citrus Greening)
+- Peach: Bacterial Spot, Healthy
+- Pepper Bell: Bacterial Spot, Healthy
+- Potato: Early Blight, Late Blight, Healthy
+- Raspberry: Healthy
+- Soybean: Healthy
+- Squash: Powdery Mildew
+- Strawberry: Leaf Scorch, Healthy
+- Tomato: Bacterial Spot, Early Blight, Late Blight, Leaf Mold, Septoria Leaf Spot, Spider Mites (Two-Spotted), Target Spot, Yellow Leaf Curl Virus, Mosaic Virus, Healthy
+
+OUTPUT FORMAT — return ONLY a single JSON object, no markdown fences, no extra prose:
 {
-  "diseaseName": "Name of the disease (or 'Healthy' if no disease)",
-  "cropType": "Type of crop (e.g., Tomato, Potato, Apple, Corn, Grape, etc.)",
-  "isHealthy": true/false,
-  "confidence": 0.0-1.0 (your confidence level),
-  "description": "2-3 sentence description of the disease or health status",
-  "symptoms": ["symptom 1", "symptom 2", "symptom 3"],
+  "diseaseName": "string — exact disease name from the list above, or 'Healthy', or 'Unknown disease', or 'Not a plant leaf'",
+  "cropType": "string — e.g. 'Tomato', 'Apple', 'Corn', or 'Unknown'",
+  "isHealthy": boolean,
+  "confidence": number between 0 and 1,
+  "description": "2-3 sentences describing the visual evidence you actually see in THIS image and how it supports your diagnosis. Reference specific features (spot color, pattern, location). Do not invent details that are not visible.",
+  "symptoms": ["3-5 specific visual symptoms you can see in this image"],
   "remedies": [
-    {"title": "Remedy title", "description": "Detailed remedy description"},
-    {"title": "Prevention tip", "description": "How to prevent this disease"}
+    {"title": "Treatment", "description": "Concrete treatment step a farmer can take"},
+    {"title": "Cultural control", "description": "Field/management practice to reduce spread"},
+    {"title": "Prevention", "description": "How to prevent recurrence next season"}
   ]
 }
 
-The supported plant diseases include:
-- Apple: Scab, Black Rot, Cedar Rust
-- Blueberry, Cherry, Raspberry, Soybean, Strawberry (healthy or diseased)
-- Corn/Maize: Cercospora/Gray Leaf Spot, Common Rust, Northern Leaf Blight
-- Grape: Black Rot, Esca/Black Measles, Leaf Blight
-- Orange: Haunglongbing/Citrus Greening
-- Peach: Bacterial Spot
-- Pepper Bell: Bacterial Spot
-- Potato: Early Blight, Late Blight
-- Squash: Powdery Mildew
-- Tomato: Bacterial Spot, Early Blight, Late Blight, Leaf Mold, Septoria Leaf Spot, Spider Mites, Target Spot, Yellow Leaf Curl Virus, Mosaic Virus
-
-If the image is not a plant leaf or the crop type cannot be determined, set cropType to "Unknown" and provide your best analysis.
-
-Respond with ONLY the JSON object, no markdown or additional text.`;
+If the image is not a plant leaf or you cannot diagnose, still return the JSON with the fields populated as instructed above (low confidence, empty-ish symptoms array is OK, and remedies should advise re-uploading a clear, close-up leaf photo in good lighting).`;
 
 router.post("/disease/detect", upload.single("image"), async (req, res): Promise<void> => {
   if (!req.file) {
@@ -71,9 +92,15 @@ router.post("/disease/detect", upload.single("image"), async (req, res): Promise
   };
 
   const response = await openai.chat.completions.create({
-    model: "gpt-5-mini",
-    max_completion_tokens: 8192,
+    model: "gpt-5",
+    max_completion_tokens: 4096,
+    response_format: { type: "json_object" },
     messages: [
+      {
+        role: "system",
+        content:
+          "You are an expert plant pathologist. You only diagnose what you can clearly see. You always respond with a single valid JSON object matching the requested schema and never include markdown fences or commentary.",
+      },
       {
         role: "user",
         content: [
