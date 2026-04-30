@@ -1,0 +1,18 @@
+packages:
+  "framer-motion": "Animations for page transitions and the scanning effect"
+  "react-dropzone": "Drag and drop file upload for the plant image"
+  "date-fns": "Formatting history dates"
+  "zustand": "Simple global state to hold the detection result for the result page"
+  "lucide-react": "Beautiful icons for UI elements"
+
+images:
+  - path: "artifacts/plant-disease-app/public/images/hero-bg.png"
+    description: "Abstract, beautiful, modern agricultural background with subtle overlapping geometric green leaves and soft cinematic sunlight, highly premium, clean and minimalist"
+    aspect_ratio: "16:9"
+  - path: "artifacts/plant-disease-app/public/images/logo-icon.png"
+    description: "Minimalist modern geometric single leaf icon, premium, stylized, solid dark forest green on transparent background"
+    aspect_ratio: "1:1"
+
+notes:
+  - The app uses fetch API directly for the multipart/form-data upload to POST /api/disease/detect to ensure proper boundary handling
+  - Zustand is used to pass the uploaded image result to the /result page since there is no GET /disease/:id endpoint

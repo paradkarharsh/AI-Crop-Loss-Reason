@@ -1,0 +1,50 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "E3Urdxdzdn7oR9ZNILEfY"
+uri = "file://artifacts/plant-disease-app/public/images/crops/tomato.png"
+type = "image"
+title = "tomato crop tile"
+
+[[generated]]
+id = "ozOCiQ1mgi2z-x-pkTCL8"
+uri = "file://artifacts/plant-disease-app/public/images/crops/apple.png"
+type = "image"
+title = "apple crop tile"
+
+[[generated]]
+id = "13wqeiZJyMA-FZjPLoExR"
+uri = "file://artifacts/plant-disease-app/public/images/crops/corn.png"
+type = "image"
+title = "corn crop tile"
+
+[[generated]]
+id = "Bcr49DPi7co3kJ-A4n7dl"
+uri = "file://artifacts/plant-disease-app/public/images/crops/grape.png"
+type = "image"
+title = "grape crop tile"
+
+[[generated]]
+id = "3jxKv6iD1lUToXL7jnSqy"
+uri = "file://artifacts/plant-disease-app/public/images/crops/potato.png"
+type = "image"
+title = "potato crop tile"
+
+[[generated]]
+id = "Y2r2gsfA9QymMliBON9f7"
+uri = "file://artifacts/plant-disease-app/public/images/crops/peach.png"
+type = "image"
+title = "peach crop tile"
+
+[[generated]]
+id = "BhP0XEUdDyVZVM5XqdKxe"
+uri = "file://artifacts/plant-disease-app/public/images/scan-illustration.png"
+type = "image"
+title = "AI scan illustration"
+
+[[generated]]
+id = "SOZ8ifvEuqcMZJUuEGn5Q"
+uri = "file://artifacts/plant-disease-app/public/images/farmer-scene.png"
+type = "image"
+title = "farmer scene"
